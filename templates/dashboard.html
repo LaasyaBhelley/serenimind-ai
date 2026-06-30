@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SereniMind - Journal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body class="light-mode">
+    <div class="app-layout">
+        
+        <!-- Elegant Navbar -->
+        <header class="navbar">
+            <div class="nav-content">
+                <div class="logo-area">
+                    <h1 class="serif"><a href="/" style="color:inherit">SERENIMIND</a></h1>
+                </div>
+                <div class="nav-actions">
+                    <button id="themeToggle" class="btn-ghost icon-btn" title="Toggle Dark Mode">
+                        <i class="fa-solid fa-moon"></i>
+                    </button>
+                    <a href="/" class="btn-ghost" style="border: 1px solid var(--border-color); padding: 8px 16px;">
+                        BACK TO CHAT
+                    </a>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Dashboard View -->
+        <main class="dash-main">
+            <div class="dash-content">
+                
+                <div class="dash-header">
+                    <h2 class="serif">Your Wellbeing History</h2>
+                    <p>Observe your patterns, find your center.</p>
+                </div>
+                
+                <div class="editorial-grid">
+                    <!-- Column: Chart Focus -->
+                    <div class="editorial-card col-span-8">
+                        <div class="editorial-title">
+                            Mood Analysis
+                        </div>
+                        <div class="chart-wrapper-inner">
+                            <canvas id="moodChart"></canvas>
+                        </div>
+                    </div>
+
+                    <!-- Column: Details & Resources side-bar -->
+                    <div class="col-span-4" style="display:flex; flex-direction:column; gap:40px;">
+                        
+                        <!-- Goals Block -->
+                        <div class="editorial-card">
+                            <div class="editorial-title" style="margin-bottom:16px;">
+                                Daily Activity
+                            </div>
+                            <div>
+                                <div class="stat-item">
+                                    <h4>Breathwork</h4>
+                                    <p>0 sessions logged today</p>
+                                </div>
+                                <div class="stat-item">
+                                    <h4>Mood Tracking</h4>
+                                    <p>Continue your daily habit</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Resources Block -->
+                        <div class="editorial-card">
+                            <div class="editorial-title" style="margin-bottom:16px;">
+                                Support Resources
+                            </div>
+                            <div style="display:flex; flex-direction:column;">
+                                <a href="tel:988" class="resource-link">
+                                    <strong>Crisis Lifeline: 988</strong>
+                                    <span>Available 24/7</span>
+                                </a>
+                                <div class="resource-link">
+                                    <strong>Crisis Text Line</strong>
+                                    <span>Text HOME to 741741</span>
+                                </div>
+                                <div class="resource-link" style="padding-bottom:0; border:none; margin-top:20px;">
+                                    <a href="http://www.suicide.org/international-suicide-hotlines.html" target="_blank" class="mood-chip" style="text-align:center;">
+                                        International Helplines
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Wide Block: Quote -->
+                    <div class="editorial-card col-span-12">
+                        <div class="editorial-title" style="text-align:center; margin-bottom: 24px;">
+                            Today's Reflection
+                        </div>
+                        <div style="flex:1; display:flex; align-items:center; justify-content:center; padding: 20px;">
+                            <h3 id="dailyQuote" style="font-size: 2rem; font-style: italic; color: var(--text-primary); line-height: 1.6; text-align:center;">
+                                "Loading today's mindfulness..."
+                            </h3>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+
+    </div>
+
+    <!-- Custom JS -->
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+            fetch('/api/mood/history')
+                .then(res => res.json())
+                .then(data => {
+                    let moods = data.moods;
+                    let labels, values;
+                    
+                    if(moods.length === 0) {
+                        labels = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"];
+                        values = [2.5, 3, 2.8, 3.5, 3.2, 4, 3.8]; 
+                    } else {
+                        labels = moods.map(m => m.date);
+                        values = moods.map(m => m.level);
+                    }
+
+                    const rootStyles = getComputedStyle(document.documentElement);
+                    const oliveColor = rootStyles.getPropertyValue('--accent-olive').trim() || '#5B6450';
+                    const textColor = rootStyles.getPropertyValue('--text-primary').trim() || '#34372F';
+                    const gridColor = rootStyles.getPropertyValue('--border-color').trim() || '#D6D2C4';
+
+                    const ctx = document.getElementById('moodChart').getContext('2d');
+                    new Chart(ctx, {
+                        type: 'line',
+                        data: {
+                            labels: labels,
+                            datasets: [{
+                                label: 'Mood Track',
+                                data: values,
+                                borderColor: oliveColor,
+                                backgroundColor: 'transparent',
+                                borderWidth: 2,
+                                tension: 0.3,
+                                fill: false,
+                                pointBackgroundColor: oliveColor,
+                                pointBorderColor: '#fff',
+                                pointRadius: 0,
+                                pointHoverRadius: 6
+                            }]
+                        },
+                        options: {
+                            responsive: true,
+                            maintainAspectRatio: false,
+                            scales: {
+                                y: {
+                                    min: 0.5,
+                                    max: 4.5,
+                                    grid: { color: gridColor, drawBorder: false },
+                                    ticks: {
+                                        color: textColor,
+                                        stepSize: 1,
+                                        font: { family: 'Inter', size: 12 },
+                                        callback: function(value) {
+                                            if(value === 1) return 'Anxious';
+                                            if(value === 2) return 'Sad';
+                                            if(value === 3) return 'Okay';
+                                            if(value === 4) return 'Good';
+                                            return '';
+                                        }
+                                    }
+                                },
+                                x: {
+                                    grid: { display: false, drawBorder: false },
+                                    ticks: { color: textColor, font: { family: 'Inter', size: 12 } }
+                                }
+                            },
+                            plugins: {
+                                legend: { display: false },
+                                tooltip: {
+                                    backgroundColor: 'rgba(43,45,38,0.9)',
+                                    padding: 16,
+                                    cornerRadius: 2,
+                                    titleFont: { family: 'Inter', size: 12 },
+                                    bodyFont: { family: 'Inter', size: 13 }
+                                }
+                            }
+                        }
+                    });
+                })
+                .catch(err => console.error(err));
+        });
+    </script>
+</body>
+</html>

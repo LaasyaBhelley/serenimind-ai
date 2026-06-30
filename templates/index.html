@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SereniMind - A Quieter Place</title>
+    <!-- Editorial Serif & Crisp Sans Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='7.0') }}">
+</head>
+<body class="editorial-body">
+    
+    <div class="layout-wrapper">
+        
+        <!-- Luxury Mobile App Mockup Card -->
+        <main class="premium-app-card">
+            
+            <!-- Minimal Editorial Top Nav (Inside the card) -->
+            <header class="card-header">
+                <button id="themeToggle" class="icon-toggle" title="Toggle Theme"><i class="fa-solid fa-moon"></i></button>
+                <h1 class="serif-logo">SereniMind.</h1>
+                <button id="breatheBtn" class="icon-toggle" title="Mindful Breathing"><i class="fa-solid fa-bars"></i></button>
+            </header>
+            
+            <div class="divider"></div>
+
+            <!-- Chat interaction window -->
+            <div class="chat-window" id="chatHistory">
+                
+                <!-- Initial Editorial Welcome Area -->
+                <div class="editorial-welcome fade-in" id="chatEmptyState">
+                    <div class="editorial-img-wrapper">
+                        <img src="{{ url_for('static', filename='images/editorial_bg.png') }}" class="editorial-art" alt="Calming dunes">
+                    </div>
+                    <div class="welcome-text-area">
+                        <p class="subtitle-serif">A quieter place for your mind.</p>
+                        <p class="body-sans">Let's check in together.</p>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Elegant Input Area -->
+            <div class="elegant-input-zone">
+                <form id="chatForm" class="minimal-input-form">
+                    <input type="text" id="userInput" placeholder="Gently type your thoughts..." autocomplete="off">
+                    <button type="submit" id="sendBtn" disabled><i class="fa-solid fa-arrow-up"></i></button>
+                </form>
+            </div>
+
+        </main>
+    </div>
+
+    <!-- Minimal Breathing Overlay -->
+    <div id="breatheOverlay" class="breathe-overlay hidden">
+        <div class="breathe-card fade-in">
+            <button id="closeBreathe" class="close-btn"><i class="fa-solid fa-times"></i></button>
+            <h2 class="serif-heading">Mindful Breathing</h2>
+            <div class="editorial-circle-wrapper">
+                <div class="circle-inner" id="breatheCircle"></div>
+                <span id="breatheText" class="breathe-text">Ready</span>
+            </div>
+            <button id="startBreatheBtn" class="elegant-btn">Commence</button>
+        </div>
+    </div>
+
+    <!-- Minimal Sleep Overlay -->
+    <div id="sleepOverlay" class="breathe-overlay hidden">
+        <div class="breathe-card fade-in">
+            <button id="closeSleep" class="close-btn"><i class="fa-solid fa-times"></i></button>
+            <h2 class="serif-heading">Sleep Support</h2>
+            <p class="body-sans" style="margin: 12px 0 24px 0; font-size: 0.95rem;">Select an ambient sound to help you drift off, and breathe gently.</p>
+            
+            <div class="sleep-sounds-grid">
+                <button class="sound-btn" data-sound="https://cdn.pixabay.com/download/audio/2021/08/04/audio_0625c1539c.mp3?filename=heavy-rain-nature-sounds-8186.mp3"><i class="fa-solid fa-cloud-rain"></i> Rain</button>
+                <button class="sound-btn" data-sound="https://cdn.pixabay.com/download/audio/2022/01/18/audio_d0c6ff1d2f.mp3?filename=ocean-wave-2-12668.mp3"><i class="fa-solid fa-water"></i> Ocean</button>
+                <button class="sound-btn" data-sound="https://cdn.pixabay.com/download/audio/2022/05/16/audio_a40dcfeeb7.mp3?filename=white-noise-8117.mp3"><i class="fa-solid fa-tv"></i> White Noise</button>
+                <button class="sound-btn" data-sound="https://cdn.pixabay.com/download/audio/2022/03/15/audio_24e0da1a01.mp3?filename=ambient-piano-ampamp-pad-background-12154.mp3"><i class="fa-solid fa-music"></i> Ambient</button>
+            </div>
+            
+            <audio id="sleepAudio" loop></audio>
+
+            <div class="editorial-circle-wrapper" style="width: 140px; height: 140px; margin: 10px auto;">
+                <div class="circle-inner" id="sleepBreatheCircle"></div>
+                <span id="sleepBreatheText" class="breathe-text" style="font-size: 1.2rem;">Rest</span>
+            </div>
+            <button id="startSleepBreatheBtn" class="elegant-btn" style="margin-bottom: 20px;">Start Breathing</button>
+
+            <div class="sleep-tip-card">
+                <i class="fa-solid fa-moon" style="color: var(--text-secondary); margin-bottom: 8px; font-size: 1.2rem;"></i>
+                <p><strong>Bedtime Tip:</strong> Try to keep the room cool and dark. Let go of the day's tension with each exhalation.</p>
+            </div>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='script.js', v='7.0') }}"></script>
+</body>
+</html>
